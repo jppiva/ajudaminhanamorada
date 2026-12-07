@@ -2,9 +2,9 @@
 
 import FormModal from '@/components/FormModal';
 import { Button} from 'antd';
-import axios from 'axios';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { cacheSeries, readCachedSeries } from '@/data/series-cache';
 
 export default function CreatePage() {
     const [openModal, setOpenModal] = useState(false);
@@ -13,11 +13,23 @@ export default function CreatePage() {
     const handleSubmit = async (values) => {
         setLoading(true);
         try {
-            await axios.post('/api/harry', values);
+            const response = await fetch('/api/series', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(values),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Não foi possível criar a série (${response.status}).`);
+            }
+
+            const created = await response.json();
+            const series = readCachedSeries();
+            cacheSeries([...series, created]);
             setOpenModal(false);
-            toast.success('Bruxo criado!', {id: 'create' });
+            toast.success('Série criada!', {id: 'create' });
         } catch (error) {
-            toast.error('Erro ao criar bruxo!', {id: 'create' });
+            toast.error('Erro ao criar série!', {id: 'create' });
             console.error(error);
         } finally {
             setLoading(false);
@@ -27,10 +39,9 @@ export default function CreatePage() {
     return (
         <main>
             <h2>Post - Create</h2>
-            <p> O navegador envia o formulário (modal) para /api/harry (nosso route.js); o servidor
-                </p>
+            <p>O formulário salva uma série localmente pela API do projeto.</p>
                   <Button type="primary" onClick={() => setOpenModal(true)}>
-                    Novo bruxo
+                    Nova série
                 </Button>
                 
                 <FormModal

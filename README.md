@@ -1,4 +1,8 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# CRUD local com Next.js
+
+Projeto didático simples para cadastrar personagens e praticar operações CRUD. Na primeira carga, a API interna consulta os bruxos configurados por `API_URL_HARRY` no `.env` e salva a resposta localmente.
+
+Depois da importação, o CRUD usa `.local-data/series.json` e o navegador mantém uma cópia para uso offline. A URL do `.env` só é acessada no servidor; não configure chaves no código do navegador.
 
 ## Getting Started
 

@@ -1,22 +1,28 @@
 'use client';
 
 import {useEffect, useState} from 'react';
+import { message } from 'antd';
+import { readCachedSeries } from '@/data/series-cache';
 
 export default function OfflinePage() {
     const [harry, setHarry] = useState([]);
 
     useEffect(() => {
-        const storedHarry = sessionStorage.getItem('bruxos');
-        setHarry(storedHarry ? JSON.parse(storedHarry) : []);
+        try {
+            setHarry(readCachedSeries());
+        } catch (error) {
+            console.error('Erro ao carregar dados locais:', error);
+            message.error('Não foi possível carregar os dados locais.');
+        }
     }, []);
 
     return (
         <main>
             <h2>GET - Offline</h2>
-            <p>SessionStorage e nunca chama(fetch/axios) a API.</p>
+            <p>Esta página usa os dados salvos neste navegador e não consulta a API.</p>
             <ul>
                 {harry.map((item) => (
-                    <li key={item.id}>{item.title}</li>
+                    <li key={item.id}>{item.name}</li>
                 ))}
             </ul>
         </main>

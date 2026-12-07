@@ -6,9 +6,7 @@ export default function page() {
     return (
         <main>
             <h2>Get - Read</h2>
-            <p>
-                Abra o Devtools - Network: a chamada à API não aparece. Clique numa série para buscá-la pelo ID.
-            </p>
+            <p>Os dados são salvos localmente. Clique em uma série para ver, editar ou excluir pelo ID.</p>
             <Suspense
                 fallback={
                     <div className="skeleton">

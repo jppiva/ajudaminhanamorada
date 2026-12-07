@@ -90,16 +90,6 @@ export default function FormModal({
                     <Switch />
                 </Form.Item>
 
-                <Form.Item
-                    name="image"
-                    label="URL da imagem"
-                    rules={[{
-                        type: "url",
-                        message: "Digite uma URL válida!"
-                    }]}
-                >
-                    <Input placeholder="https://exemplo.com/harry.jpg" />
-                </Form.Item>
             </Form>
         </Modal>
     );

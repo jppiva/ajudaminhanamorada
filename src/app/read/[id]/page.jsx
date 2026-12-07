@@ -6,6 +6,7 @@ import axios from "axios";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { cacheSeries, readCachedSeries } from '@/data/series-cache';
 
 export default function ReadByIdPage() {
   const { id } = useParams();
@@ -18,10 +19,12 @@ export default function ReadByIdPage() {
   useEffect(() => {
     async function buscarHarry() {
       try {
-        const response = await axios.get(`/api/harry/${id}`);
+        const response = await axios.get(`/api/series/${id}`);
         setHarry(response.data);
+        const series = readCachedSeries();
+        cacheSeries([...series.filter((item) => item.id !== id), response.data]);
       } catch (error) {
-        toast.error("Bruxo não encontrada.", { id: "read-id" });
+        toast.error("Série não encontrada.", { id: "read-id" });
         console.error(error);
       } finally {
         setLoading(false);
@@ -35,12 +38,16 @@ export default function ReadByIdPage() {
     setSaving(true);
 
     try {
-      await axios.put(`/api/harry/${id}`, values);
-      setHarry({ ...harry, ...values });
+      const response = await axios.put(`/api/series/${id}`, values);
+      setHarry(response.data);
+      const series = readCachedSeries();
+      cacheSeries(series.some((item) => item.id === id)
+        ? series.map((item) => item.id === id ? response.data : item)
+        : [...series, response.data]);
       setEditOpen(false);
-      toast.success("Bruxo atualizado com sucesso.", { id: "update-success" });
+      toast.success("Série atualizada com sucesso.", { id: "update-success" });
     } catch (error) {
-      toast.error("Erro ao atualizar bruxo.", { id: "update-error" });
+      toast.error("Erro ao atualizar série.", { id: "update-error" });
       console.error(error);
     } finally {
       setSaving(false);
@@ -51,11 +58,12 @@ export default function ReadByIdPage() {
     setDeleting(true);
 
     try {
-      await axios.delete(`/api/harry/${id}`);
+      await axios.delete(`/api/series/${id}`);
       setHarry(null);
-      toast.success("Bruxo deletado com sucesso.", { id: "delete-success" });
+      cacheSeries(readCachedSeries().filter((item) => item.id !== id));
+      toast.success("Série removida com sucesso.", { id: "delete-success" });
     } catch (error) {
-      toast.error("Erro ao deletar bruxo.", { id: "delete-error" });
+      toast.error("Erro ao remover série.", { id: "delete-error" });
       console.error(error);
     } finally {
       setDeleting(false);
@@ -64,7 +72,7 @@ export default function ReadByIdPage() {
 
   return (
     <main>
-      <h2>Get By Id - read{harry && `: - ${harry.title}`}</h2>
+      <h2>Get By Id - read{harry && `: ${harry.name}`}</h2>
 
       {loading ? (
         <div className="skeleton">
@@ -74,6 +82,7 @@ export default function ReadByIdPage() {
         harry && (
           <>
             <Card title={harry.name}>
+              <p>Nomes alternativos: {harry.alternate_names?.join(", ") || "Nenhum"}</p>
               <p>Espécie: {harry.species}</p>
               <p>Gênero: {harry.gender}</p>
               <p>Casa: {harry.house}</p>
@@ -83,8 +92,16 @@ export default function ReadByIdPage() {
               <p>Linhagem: {harry.ancestry}</p>
               <p>Cor dos olhos: {harry.eyeColour}</p>
               <p>Cor do cabelo: {harry.hairColour}</p>
+              <p>
+                Varinha: {harry.wand?.wood || "Não informado"},{" "}
+                {harry.wand?.core || "não informada"}
+                {harry.wand?.length ? `, ${harry.wand.length} polegadas` : ""}
+              </p>
               <p>Patrono: {harry.patronus}</p>
+              <p>Estudante de Hogwarts? {harry.hogwartsStudent ? "Sim" : "Não"}</p>
+              <p>Funcionário de Hogwarts? {harry.hogwartsStaff ? "Sim" : "Não"}</p>
               <p>Ator: {harry.actor}</p>
+              <p>Atores alternativos: {harry.alternate_actors?.join(", ") || "Nenhum"}</p>
               <p>Está vivo? {harry.alive ? "Sim" : "Não"}</p>
             </Card>
 
@@ -93,7 +110,7 @@ export default function ReadByIdPage() {
                 Editar
               </Button>
               <Popconfirm
-                title="Excluir bruxo?"
+                title="Excluir personagem?"
                 description="Esta ação não pode ser desfeita."
                 onConfirm={handleDelete}
                 okButtonProps={{ loading: deleting }}
@@ -106,7 +123,7 @@ export default function ReadByIdPage() {
 
             <FormModal
               openModal={editOpen}
-              harry={harry}
+              character={harry}
               confirmLoading={saving}
               onSubmit={handleUpdate}
               onCancel={() => setEditOpen(false)}

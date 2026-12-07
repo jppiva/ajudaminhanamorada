@@ -1,0 +1,85 @@
+[
+  {
+    "id": "harry-potter",
+    "name": "Harry Potter",
+    "alternate_names": [
+      "The Boy Who Lived",
+      "The Chosen One",
+      "Undesirable No. 1",
+      "Potty"
+    ],
+    "species": "human",
+    "gender": "male",
+    "house": "Gryffindor",
+    "dateOfBirth": "31-07-1980",
+    "yearOfBirth": 1980,
+    "wizard": true,
+    "ancestry": "half-blood",
+    "eyeColour": "green",
+    "hairColour": "black",
+    "wand": {
+      "wood": "holly",
+      "core": "phoenix tail feather",
+      "length": 11
+    },
+    "patronus": "stag",
+    "hogwartsStudent": true,
+    "hogwartsStaff": false,
+    "actor": "Daniel Radcliffe",
+    "alternate_actors": [],
+    "alive": true,
+    "image": "https://ik.imagekit.io/hpapi/harry.jpg"
+  },
+  {
+    "id": "hermione-granger",
+    "name": "Hermione Granger",
+    "alternate_names": [],
+    "species": "human",
+    "gender": "female",
+    "house": "Gryffindor",
+    "dateOfBirth": "19-09-1979",
+    "yearOfBirth": 1979,
+    "wizard": true,
+    "ancestry": "muggle-born",
+    "eyeColour": "brown",
+    "hairColour": "brown",
+    "wand": {
+      "wood": "vine",
+      "core": "dragon heartstring",
+      "length": null
+    },
+    "patronus": "otter",
+    "hogwartsStudent": true,
+    "hogwartsStaff": false,
+    "actor": "Emma Watson",
+    "alternate_actors": [],
+    "alive": true,
+    "image": ""
+  },
+  {
+    "id": "ron-weasley",
+    "name": "Ron Weasley",
+    "alternate_names": [],
+    "species": "human",
+    "gender": "male",
+    "house": "Gryffindor",
+    "dateOfBirth": "01-03-1980",
+    "yearOfBirth": 1980,
+    "wizard": true,
+    "ancestry": "pure-blood",
+    "eyeColour": "blue",
+    "hairColour": "red",
+    "wand": {
+      "wood": "willow",
+      "core": "unicorn tail hair",
+      "length": 14
+    },
+    "patronus": "Jack Russell terrier",
+    "hogwartsStudent": true,
+    "hogwartsStaff": false,
+    "actor": "Rupert Grint",
+    "alternate_actors": [],
+    "alive": true,
+    "image": ""
+  }
+]

@@ -1,34 +1,27 @@
 
-import axios from 'axios';
 import { NextResponse } from 'next/server';
+import { createSeries, loadSeries, writeSeries } from '@/data/series-store';
 
 export async function GET() {
-    try {
-        const url = process.env.API_URL_HARRY;
+    const series = await loadSeries();
+    return NextResponse.json(series);
+}
 
-        console.log('URL utilizada:', url);
+export async function POST(request) {
+    const values = await request.json();
 
-        if (!url) {
-            throw new Error('API_URL_HARRY não está configurada');
-        }
-
-        const resp = await axios.get(url);
-
-        console.log('Status da API externa:', resp.status);
-
-        return NextResponse.json(resp.data);
-
-    } catch (error) {
-        console.error('ERRO NA API:', error.message);
-        console.error('STATUS:', error.response?.status);
-        console.error('RESPOSTA:', error.response?.data);
-
+    if (!values || typeof values !== 'object' || Array.isArray(values) ||
+        typeof values.name !== 'string' || !values.name.trim()) {
         return NextResponse.json(
-            {
-                message: error.message,
-                status: error.response?.status || 500
-            },
-            { status: error.response?.status || 500 }
+            { message: 'O nome da série é obrigatório.' },
+            { status: 400 }
         );
     }
+
+    const series = await loadSeries();
+    const created = createSeries(values);
+    series.push(created);
+    await writeSeries(series);
+
+    return NextResponse.json(created, { status: 201 });
 }

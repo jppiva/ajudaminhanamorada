@@ -2,9 +2,9 @@
 
 import {Skeleton} from 'antd';
 import axios from 'axios';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { cacheSeries, readCachedSeries } from '@/data/series-cache';
 
 export default function ReadPage() {
     const [harry, setHarry] = useState([]);
@@ -13,11 +13,14 @@ export default function ReadPage() {
     useEffect(() => {
         async function buscarHarry() {
             try {
-                const resp = await axios.get('/api/harry?limit=50');
-                setHarry(resp.data.data);
-                toast.success('Bruxos carregados!', {id: 'read' });
+                const resp = await axios.get('/api/series');
+                setHarry(resp.data);
+                cacheSeries(resp.data);
+                toast.success('Séries locais carregadas!', {id: 'read' });
             } catch (error) {
-                toast.error('Erro ao buscar bruxos', {id: 'read' });
+                console.error('Erro ao acessar a API local:', error);
+                setHarry(readCachedSeries());
+                toast.error('API local indisponível. Dados salvos exibidos.', {id: 'read' });
             } finally {
                 setLoading(false);
             }
@@ -29,7 +32,7 @@ export default function ReadPage() {
     return (
         <main>
             <h2>Read</h2>
-            <p>Buscando bruxos via /api/harry (nossa API route.js), que fala com a Codeverse direto do servidor.</p>
+            <p>As séries são carregadas pela API local do projeto, sem serviço externo.</p>
            
            {loading ? (
                 <div className={"skeleton"}>
@@ -38,7 +41,7 @@ export default function ReadPage() {
             ) : (
                 <ul>
                     {harry.map((item) => (
-                        <li key={item.id}>{item.title}</li>
+                        <li key={item.id}>{item.name}</li>
                     ))}
                 </ul>
             )}
